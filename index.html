@@ -6286,7 +6286,35 @@ const CAP=(()=>{try{return !!(window.Capacitor&&window.Capacitor.isNativePlatfor
 // Web版は体験版：最初の TRIAL 歩（ステージ1〜3）と物語1〜3だけ。続きはiPhone版（有料）へ案内する。アプリ版には一切かからない
 const WEB_TRIAL=true; // 2026-11-16 App Store で配信開始。Web版は体験版
 const TRIAL=15,STORE_URL="https://apps.apple.com/jp/app/id6825784940";
-const TRIAL_ON=!CAP&&WEB_TRIAL,tLock=u=>TRIAL_ON&&u>=TRIAL;
+// iPhone版（1.0.2〜）：無料ダウンロード＋アプリ内課金。最初の TRIAL 歩と物語1〜3は無料、¥100の買い切りで全部ひらく
+const FULL_KEY="moonstep-english-full",PRODUCT_ID="com.donerika.moonstepenglish.full";
+let FULL=false,iapPrice="",iapReady=false,iapMsg="";
+try{FULL=localStorage.getItem(FULL_KEY)==="1";
+  // 有料時代（〜1.0.1）に買ってくれた人は、学習記録が残っていれば完全版のまま
+  if(CAP&&!FULL&&!localStorage.getItem("moonstep-english-model")&&localStorage.getItem(KEY)){FULL=true;localStorage.setItem(FULL_KEY,"1")}
+  if(CAP)localStorage.setItem("moonstep-english-model","free-iap")}catch(e){}
+let TRIAL_ON=CAP?!FULL:WEB_TRIAL;const tLock=u=>TRIAL_ON&&u>=TRIAL;
+function setFull(){FULL=true;TRIAL_ON=false;try{localStorage.setItem(FULL_KEY,"1")}catch(e){}}
+function iapInit(){const C=window.CdvPurchase;if(!CAP||!C||iapInit.done)return;iapInit.done=1;const st=C.store;
+  st.register([{id:PRODUCT_ID,type:C.ProductType.NON_CONSUMABLE,platform:C.Platform.APPLE_APPSTORE}]);
+  st.when().approved(t=>t.verify()).verified(r=>{r.finish();if(!FULL){setFull();try{buzz("ok")}catch(e){}unlocked()}});
+  st.error(e=>{if(iapMsg==="…"){iapMsg="購入を完了できませんでした。時間をおいてもう一度お試しください。";refreshBuy()}});
+  st.ready(()=>{const pr=st.get(PRODUCT_ID);if(pr&&pr.pricing){iapPrice=pr.pricing.price;iapReady=true}
+    if(pr&&pr.owned&&!FULL){setFull();unlocked()}else refreshBuy()});
+  st.initialize([C.Platform.APPLE_APPSTORE])}
+document.addEventListener("deviceready",iapInit);setTimeout(iapInit,3000);
+function refreshBuy(){const b=document.getElementById("buybox");if(b)b.innerHTML=buyBox()}
+function buyBox(){if(FULL)return `<p class="sub">完全版です。すべての歩みと物語が開いています。ありがとうございます。</p>`;
+  return `<button class="btn" data-buy>${iapMsg==="…"?"手続き中…":`すべて解放する ${iapPrice||"¥100"}`}</button><button class="btn ghost" data-restore>購入を復元する</button>${iapMsg&&iapMsg!=="…"?`<p class="sub">${iapMsg}</p>`:""}`}
+function buy(){const C=window.CdvPurchase;if(!C){iapMsg="App Store に接続できません。通信を確認して、もう一度お試しください。";return refreshBuy()}
+  const pr=C.store.get(PRODUCT_ID),o=pr&&pr.getOffer();if(!o){iapMsg="商品情報を読み込み中です。少し待ってもう一度押してください。";C.store.update();return refreshBuy()}
+  iapMsg="…";refreshBuy();o.order().then(r=>{if(r&&r.isError){iapMsg=r.code===C.ErrorCode.PAYMENT_CANCELLED?"":"購入を完了できませんでした。";refreshBuy()}}).catch(()=>{iapMsg="";refreshBuy()})}
+function restore(){const C=window.CdvPurchase;if(!C){iapMsg="App Store に接続できません。";return refreshBuy()}
+  iapMsg="…";refreshBuy();C.store.restorePurchases().then(()=>{const pr=C.store.get(PRODUCT_ID);
+    if(pr&&pr.owned){if(!FULL){setFull();unlocked()}}else{iapMsg="この Apple ID での購入は見つかりませんでした。";refreshBuy()}}).catch(()=>{iapMsg="復元できませんでした。通信を確認してください。";refreshBuy()})}
+function unlocked(){iapMsg="";try{window.scrollTo(0,0)}catch(e){}
+  app.innerHTML=`<header class="done"><img class="pic s" src="${szF("joy")}" alt="すずね"><h1>完全版になりました</h1><p class="sub">全${UNITS.length}歩・すべての物語が開きました</p></header>
+  ${gd("ありがとうございます。ここからは最後まで、いっしょに歩いていきましょう。")}<div class="dock"><button class="btn" data-home>ホームへ</button></div>`}
 const CPM={};const CP=n=>{try{const C=window.Capacitor;if(!C)return null;if(CPM[n])return CPM[n]; // ネイティブに組み込まれたプラグインだけを使う
   if(C.isPluginAvailable&&!C.isPluginAvailable(n))return null;return CPM[n]=(C.Plugins&&C.Plugins[n])||(C.registerPlugin?C.registerPlugin(n):null)}catch(e){return null}};
 const AUD_BASE=CAP?"https://don3nasu-glitch.github.io/moonstep-english/audio/":"audio/"; // アプリは音声を同梱せず、使う分だけ取得して端末に保存
@@ -6518,7 +6546,7 @@ function home(){
   const cont=next>=0?`<button class="${nDue?"btn ghost":"cta"}" data-unit="${next}">${nDue?`${next?"つづきから":"はじめる"}：${UNITS[next].t}`:`<span class="sub">${next?"つづきから":"はじめる"}</span><b>${UNITS[next].t}</b><span class="sub">${UNITS[next].d}。約3分</span><span class="go">はじめる →</span>`}</button>`:"";
   let cta=nDue?`<button class="cta" data-review><span class="sub">まずはここから</span><b>今日の復習 ${nDue}件</b><span class="sub">別の日でも口で言えるかを確かめます</span><span class="go">復習する →</span></button>${cont}`
     :cont||`<button class="cta" data-flash><span class="sub">すべての歩みをクリア</span><b>6秒チャレンジ</b><span class="sub">学んだフレーズを10本、すばやく口に出す</span><span class="go">挑戦する →</span></button>`;
-  if(TRIAL_ON&&next>=TRIAL)cta=cta.replace(cont,"")||`<button class="cta" data-upsell><span class="sub">体験版の歩みをすべてクリア</span><b>続きはiPhone版で</b><span class="sub">全${UNITS.length}歩・すべての物語</span><span class="go">くわしく見る →</span></button>`;
+  if(TRIAL_ON&&next>=TRIAL)cta=cta.replace(cont,"")||`<button class="cta" data-upsell><span class="sub">${CAP?"無料の歩みをすべてクリア":"体験版の歩みをすべてクリア"}</span><b>${CAP?"続きをすべて解放する":"続きはiPhone版で"}</b><span class="sub">全${UNITS.length}歩・すべての物語</span><span class="go">くわしく見る →</span></button>`;
   const X=[0,46,72,46,0,-46,-72,-46];
   app.innerHTML=`${notice}<header class="hud"><p class="brand">Moonstep English</p><span class="sp"></span><button class="chip" data-here aria-label="現在地へ移動">📍</button><span class="chip ${S.days[day(0)]>0?"":"cold"}" aria-label="連続日数${S.days[day(0)]>0?"":"（今日はまだ）"}">🔥 ${S.streak}</span><span class="chip" aria-label="今日のXP${boostOn()?"（XPブースト中）":""}">${boostOn()?"⚡":""}<span class="ring" style="--p:${pct}"></span>${Math.min(S.dayXp,goal())}/${goal()}</span><button class="say" data-settings aria-label="設定">⚙</button></header>
   ${fu?`<p class="fb ok">🛡 お守りが連続日数を守りました（${fu}日分）。</p>`:""}${S.lost&&S.lost.d===day(0)?`<div class="fb ng rep"><span>💔 ${S.lost.n}日の連続記録が途切れました。今日のうちなら、月のかけらで元に戻せます。</span><button class="btn" data-repair ${(S.gem||0)<100?"disabled":""}>🔥 💎100で修復する${(S.gem||0)<100?`（所持 💎${S.gem||0}）`:""}</button></div>`:""}${gd(hello(nDue,next))}
@@ -6529,8 +6557,12 @@ function home(){
     const st=i%5?"":`<div class="stage"><b>ステージ ${i/5+1}</b><span>${["入門","初級","中級","中上級","上級","達人"][i<20?0:i<50?1:i<100?2:i<180?3:i<400?4:5]}・第${i+1}〜${i+5}歩</span></div>`;
     return st+`<div class="pn ${open?"":"off"}" style="--x:${X[i%8]}px">${cur?`<span class="popb">${i?"つづきから":"はじめる"}</span>`:""}<button class="orb ${cur?"new":open?"":"lock"}" ${open?`data-unit="${i}"`:"disabled"} aria-label="${u.t}${open?"":"（まだ開いていません）"}">${cur?"▶":open?"★".repeat(Math.min(n,3)):"🔒"}</button><span class="nm">${u.t}</span>${open?`<div class="mrow"><button class="say mini" data-guide="${i}">📘 ポイント</button>${n?`<button class="say mini" data-talk="${i}">💬 会話${S.talk[i]?` ${S.talk[i]}回`:""}</button>`:""}</div>`:""}</div>`+(i%5===4?(()=>{const st=(i-4)/5,ok=[0,1,2,3,4].every(k=>S.done[st*5+k]);return `<div class="pn ${ok?"":"off"}" style="--x:0px"><button class="orb ck ${S.ck[st]?"":ok?"new2":"lock"}" ${ok?`data-ck="${st}"`:"disabled"} aria-label="ステージ${st+1}の確認テスト">👑</button><span class="nm">ステージ${st+1} 確認テスト${S.ck[st]?"　合格":""}</span>${S.ck[st]?`<div class="mrow"><button class="say mini${S.lg[st]?" lgd":""}" data-lg="${st}">${S.lg[st]?"🏅 伝説 達成":"🏅 伝説に挑戦"}</button></div>`:""}</div>`})():"")}).join("")}${TRIAL_ON?`<button class="cta" data-upsell style="margin-top:26px"><span class="sub">体験版はここまで</span><b>続き（全${UNITS.length}歩）はiPhone版で</b><span class="sub">広告なし・買い切り。学習の記録はWeb版とは別になります</span><span class="go">くわしく見る →</span></button>`:""}</div>${tabs(0)}`;
 }
-function upsell(){ // 体験版の終わり：iPhone版の案内
+function upsell(){ // 無料分の終わり：アプリ版は課金、Web版はiPhone版の案内
   clearTimeout(timer);recClear();L=null;try{window.scrollTo(0,0)}catch(e){}
+  if(CAP){iapInit();app.innerHTML=`<header class="done"><img class="pic s" src="${IMG_B}" alt="すずね"><h1>無料の歩みはここまでです</h1><p class="sub">ここまで歩いてくれて、ありがとうございます</p></header>
+  ${gd(`無料で遊べるのは第${TRIAL}歩までと、物語${TRIAL/5}話までです。続きの全${UNITS.length}歩・1万を超えるフレーズ・すべての物語を、一度の購入でずっと使えます。`)}
+  <div class="set"><h2>完全版（買い切り）</h2><p class="sub">広告なし・月額なし。一度買えば、この Apple ID の iPhone / iPad でずっと使えます。学習記録はそのまま続きます。</p><div id="buybox">${buyBox()}</div></div>
+  <div class="dock"><button class="btn ghost" data-home>ホームへもどる</button></div>`;return}
   app.innerHTML=`<header class="done"><img class="pic s" src="${IMG_B}" alt="すずね"><h1>体験版はここまでです</h1><p class="sub">ここまで歩いてくれて、ありがとうございます</p></header>
   ${gd(`Web版で遊べるのは第${TRIAL}歩までと、物語${TRIAL/5}話までです。続きの全${UNITS.length}歩・1万を超えるフレーズ・すべての物語は、iPhone版でいっしょに歩きましょう。`)}
   <div class="set"><h2>iPhone版 Moonstep English</h2><p class="sub">広告なし・買い切りです。英語の音声はネイティブの発音で、発音チェックも使えます。Web版の学習記録はiPhone版には引き継がれません。</p></div>
@@ -6596,6 +6628,7 @@ function settings(){try{window.scrollTo(0,0)}catch(e){}
   <div class="set"><h2>プライバシー</h2><p class="sub">広告・アカウント・アクセス解析はありません。学習記録はこの端末の中だけに保存します。</p><a class="btn ghost" href="https://don3nasu-glitch.github.io/moonstep-english/privacy.html" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;text-align:center;text-decoration:none">プライバシーポリシーを見る</a></div>
   <div class="set"><h2>音声について</h2><p class="sub">模範音声は、音声合成モデル Kokoro（Apache License 2.0）で作成したアメリカ英語です。音声ファイルを読み込めないときは、端末の読み上げ機能に切り替わります。</p></div>
   ${CAP?"":`<div class="set"><h2>iPhoneのホーム画面に置く</h2><p class="sub">Safariで開き、下の共有ボタン（四角から上向きの矢印）→「ホーム画面に追加」→「追加」の順に押すと、アプリのように全画面で開けます。学習記録はそのまま使えます。</p></div>`}
+  ${CAP?`<div class="set"><h2>完全版</h2><div id="buybox">${buyBox()}</div></div>`:""}
   <div class="set"><h2>レベル判定</h2><p class="sub">英語の経験がある方向けです。ステージごとに1問ずつ出て、2問まちがえた所で終わります。正解した分だけ先の歩みが開きます。学習記録は変わりません。</p><button class="btn ghost" data-place>レベル判定を受ける</button></div>
   <div class="set"><h2>はじめの案内</h2><button class="btn ghost" data-intro="0">もう一度見る</button></div>
   <div class="set"><h2>学習記録を消す</h2>${askReset?`<p class="fb ng">すべての学習記録が消えます。元に戻せません。</p><div class="row"><button class="btn ghost" data-resetyes>消す</button><button class="btn" data-resetno>やめる</button></div>`:`<button class="btn ghost" data-reset>記録をリセットする</button>`}</div>`;
@@ -6905,7 +6938,9 @@ app.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset,q=L&&L.q[L.i];
   if("ntfq" in d){const v=+d.ntfq;const c=document.getElementById("ncard");if(!v){S.ntf=0;save();if(c)c.remove();return}
     ntfOn(v).then(ok=>{const c=document.getElementById("ncard");if(c)c.innerHTML=ok?`<h2>毎日のお知らせ</h2><p class="sub">毎日 ${v}時 にお知らせします。設定（⚙）でいつでも変えられます。</p>`:`<h2>毎日のお知らせ</h2><p class="sub">通知が許可されませんでした。iPhoneの「設定」→「Moonstep English」→「通知」でオンにできます。</p>`});return}
-  if("upsell" in d)upsell();
+  if("buy" in d)buy();
+  else if("restore" in d)restore();
+  else if("upsell" in d)upsell();
   else if("unit" in d)start("unit",+d.unit);
   else if("talk" in d)start("talk",+d.talk);
   else if("review" in d)start("review");
