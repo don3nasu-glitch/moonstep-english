@@ -6564,9 +6564,9 @@ function upsell(){ // 無料分の終わり：アプリ版は課金、Web版はi
   <div class="set"><h2>完全版（買い切り）</h2><p class="sub">広告なし・月額なし。一度買えば、この Apple ID の iPhone / iPad でずっと使えます。学習記録はそのまま続きます。</p><div id="buybox">${buyBox()}</div></div>
   <div class="dock"><button class="btn ghost" data-home>ホームへもどる</button></div>`;return}
   app.innerHTML=`<header class="done"><img class="pic s" src="${IMG_B}" alt="すずね"><h1>体験版はここまでです</h1><p class="sub">ここまで歩いてくれて、ありがとうございます</p></header>
-  ${gd(`Web版で遊べるのは第${TRIAL}歩までと、物語${TRIAL/5}話までです。続きの全${UNITS.length}歩・1万を超えるフレーズ・すべての物語は、iPhone版でいっしょに歩きましょう。`)}
-  <div class="set"><h2>iPhone版 Moonstep English</h2><p class="sub">広告なし・買い切りです。英語の音声はネイティブの発音で、発音チェックも使えます。Web版の学習記録はiPhone版には引き継がれません。</p></div>
-  <div class="dock"><a class="btn" href="${STORE_URL}" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;color:inherit">App Store で見る</a><button class="btn ghost" data-home>ホームへもどる</button></div>`;
+  ${gd(`Web版で遊べるのは第${TRIAL}歩までと、物語${TRIAL/5}話までです。続きの全${UNITS.length}歩・1万を超えるフレーズ・すべての物語は、iPhone版（無料ダウンロード）でいっしょに歩きましょう。`)}
+  <div class="set"><h2>iPhone版 Moonstep English</h2><p class="sub">無料でダウンロードできます。続きのすべては¥100の買い切りでずっと使えます（月額なし・広告なし）。英語の音声はネイティブの発音で、発音チェックも使えます。Web版の学習記録はiPhone版には引き継がれません。</p></div>
+  <div class="dock"><a class="btn" href="${STORE_URL}" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;color:inherit">App Store で無料ダウンロード</a><button class="btn ghost" data-home>ホームへもどる</button></div>`;
 }
 function stats(){try{window.scrollTo(0,0)}catch(e){}
   clearTimeout(timer);recClear();L=null;roll();
