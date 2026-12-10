@@ -1,0 +1,10 @@
+{
+  "version": "1.0.2",
+  "whats_new": {
+    "ja": "・細かな調整と安定性の向上",
+    "en-US": "- Minor improvements and stability fixes"
+  },
+  "review_note": "Bug fixes and improvements. No sign-in is required.",
+  "previews": {},
+  "submit": false
+}

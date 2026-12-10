@@ -74,3 +74,21 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: false   # App Store Connect へのアップロードだけ行う（外部テスター申請はしない）
+
+  # 共通: 更新の申請（パスワード不要・APIキーのみ）。中身は store/release.json。
+  # 手順: ios-appstore でビルド → release.json の version/更新内容/submit を書く → これを実行
+  asc-ship:
+    name: 更新を審査に出す（release.json）
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    integrations:
+      app_store_connect: shia_asc_key
+    environment:
+      vars:
+        ASC_APP_ID: "6825784940"
+        BUNDLE_ID: "com.donerika.moonstepenglish"
+    scripts:
+      - name: 更新申請（バージョン作成・更新内容・ビルド・提出）
+        script: |
+          pip3 install --quiet pyjwt cryptography requests || pip3 install --quiet --break-system-packages pyjwt cryptography requests
+          python3 tools/asc_ship.py
