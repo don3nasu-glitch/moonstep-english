@@ -7123,7 +7123,20 @@ title();
     }
     put(); setInterval(put, 800);
   }
-  window.DonGames = { open: open, close: close, preload: load, attach: attach };
+  /* 評価のお願い（Apple標準の画面。1回だけ。アプリ版でだけ動く）: DonGames.review() を「うれしい場面」で呼ぶ
+     minDays: はじめて遊んだ日から何日目以降で出すか */
+  function review(o) {
+    try {
+      o = o || {}; var k = 'dg_rv', f = 'dg_first';
+      if (localStorage.getItem(k)) return;
+      var now = Date.now(), first = +localStorage.getItem(f) || 0; if (!first) { localStorage.setItem(f, now); first = now; }
+      if (o.minDays && now - first < o.minDays * 864e5) return;
+      var R = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.InAppReview; if (!R) return;
+      localStorage.setItem(k, '1'); setTimeout(function () { try { R.requestReview(); } catch (e) {} }, o.delay || 2000);
+    } catch (e) {}
+  }
+  try { if (!localStorage.getItem('dg_first')) localStorage.setItem('dg_first', Date.now()); } catch (e) {}
+  window.DonGames = { open: open, close: close, preload: load, attach: attach, review: review };
 })();
 
 </script>
