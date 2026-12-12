@@ -136,6 +136,12 @@ def upload_preview(lid, path):
     call("PATCH", f"/appPreviews/{pv['id']}", json={"data": {"type": "appPreviews", "id": pv["id"],
           "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(b).hexdigest()}}})
     print("  uploaded preview", path)
+    for _ in range(40):
+        st2 = call("GET", f"/appPreviews/{pv['id']}")["data"]["attributes"].get("assetDeliveryState") or {}
+        print("  preview state", st2.get("state"), st2.get("errors"))
+        if st2.get("state") in ("COMPLETE", "FAILED"):
+            break
+        time.sleep(30)
 locmap = {l["attributes"]["locale"]: l["id"] for l in locs}
 for lc, path in PREVIEWS.items():
     if lc in locmap and os.path.isfile(path):
