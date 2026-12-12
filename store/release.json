@@ -5,8 +5,6 @@
     "en-US": "- Added a \"More games\" list on the title screen\n- Minor improvements and stability fixes"
   },
   "review_note": "Bug fixes and improvements. Added a \"More games\" button on the title screen that lists our other apps and opens their App Store pages. Also added the standard App Store rating prompt (SKStoreReviewController via Capacitor plugin), shown at most once. No sign-in is required.",
-  "previews": {
-    "ja": "store/previews/ja/preview.mp4"
-  },
+  "previews": {},
   "submit": true
 }
