@@ -1,10 +1,12 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.3",
   "whats_new": {
-    "ja": "・細かな調整と安定性の向上",
-    "en-US": "- Minor improvements and stability fixes"
+    "ja": "・タイトル画面から、ほかのゲームの一覧を見られるようにしました\n・細かな調整と安定性の向上",
+    "en-US": "- Added a \"More games\" list on the title screen\n- Minor improvements and stability fixes"
   },
-  "review_note": "Bug fixes and improvements. No sign-in is required.",
-  "previews": {},
-  "submit": false
+  "review_note": "Bug fixes and improvements. Added a \"More games\" button on the title screen that lists our other apps and opens their App Store pages. Also added the standard App Store rating prompt (SKStoreReviewController via Capacitor plugin), shown at most once. No sign-in is required.",
+  "previews": {
+    "ja": "store/previews/ja/preview.mp4"
+  },
+  "submit": true
 }
