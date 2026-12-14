@@ -17,7 +17,7 @@ workflows:
         APP_LIVE: "1"                        # App Store で公開済み（2026-11-16）。設定画面の「レビューを書く」が App Store を直接開く
         APP_VERSION: "1.0.3"                 # App Store に出すバージョン番号。更新を出すたびに上げる
       node: 22
-      xcode: latest
+      xcode: 26.6
     scripts:
       - name: パッケージを入れる
         script: cd app && npm ci
