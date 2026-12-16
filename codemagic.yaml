@@ -79,7 +79,7 @@ workflows:
   # 手順: ios-appstore でビルド → release.json の version/更新内容/submit を書く → これを実行
   asc-ship:
     name: 更新を審査に出す（release.json）
-    instance_type: mac_mini_m2
+    instance_type: linux_x2
     max_build_duration: 45
     integrations:
       app_store_connect: shia_asc_key
